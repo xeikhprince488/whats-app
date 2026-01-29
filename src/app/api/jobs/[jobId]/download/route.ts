@@ -37,14 +37,14 @@ export async function GET(
       );
     }
 
-    const results = job.numbers.map(n => ({
+    const results = job.numbers.map((n: any) => ({
       phoneNumber: n.normalizedNumber,
       hasWhatsApp: n.hasWhatsApp,
     }));
 
     const csvBuffer = await generateResultCSV(results);
 
-    return new NextResponse(csvBuffer, {
+    return new NextResponse(csvBuffer.toString(), {
       headers: {
         'Content-Type': 'text/csv',
         'Content-Disposition': `attachment; filename="whatsapp_results_${jobId}.csv"`,
