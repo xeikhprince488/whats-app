@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id            String   @id @default(cuid())
+  fileName      String
+  totalNumbers  Int
+  processed     Int      @default(0)
+  successful    Int      @default(0)
+  failed        Int      @default(0)
+  status        String   @default("pending") // pending, processing, completed, failed, paused
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  completedAt   DateTime?
+  errorMessage  String?
+  
+  numbers       PhoneNumber[]
+  
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PhoneNumber {
+  id              String   @id @default(cuid())
+  jobId           String
+  phoneNumber     String
+  normalizedNumber String
+  hasWhatsApp     Boolean?
+  status          String   @default("pending") // pending, processing, completed, failed
+  errorMessage    String?
+  checkedAt       DateTime?
+  createdAt       DateTime @default(now())
+  
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  
+  @@index([jobId])
+  @@index([status])
+  @@index([normalizedNumber])
+}
