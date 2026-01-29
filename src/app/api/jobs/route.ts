@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getAuthHeader, verifyAuth } from '@/lib/auth';
+import { verifySupabaseAuth } from '@/lib/supabase-auth';
 
 export async function GET(req: NextRequest) {
   try {
     // Check authentication
-    const auth = getAuthHeader(req);
-    if (!auth || !(await verifyAuth(auth.username, auth.password))) {
+    const auth = await verifySupabaseAuth(req);
+    if (!auth.authenticated) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }

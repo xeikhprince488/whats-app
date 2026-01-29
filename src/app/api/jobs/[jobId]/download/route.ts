@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { generateResultCSV } from '@/lib/csv-processor';
-import { getAuthHeader, verifyAuth } from '@/lib/auth';
+import { verifySupabaseAuth } from '@/lib/supabase-auth';
 
 export async function GET(
   req: NextRequest,
@@ -11,8 +11,8 @@ export async function GET(
     const { jobId } = await params;
 
     // Check authentication
-    const auth = getAuthHeader(req);
-    if (!auth || !(await verifyAuth(auth.username, auth.password))) {
+    const auth = await verifySupabaseAuth(req);
+    if (!auth.authenticated) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
